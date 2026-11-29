@@ -284,6 +284,25 @@
 					"examples": ["srt://srt.example.com:12345"]
 				}
 			}
+		},
+		"hostArchipelagoConfigs": {
+			"type": "array",
+			"default": [],
+			"items": {
+				"type": "object",
+				"required": ["url", "slot"],
+				"properties": {
+					"url": {
+						"type": "string"
+					},
+					"slot": {
+						"type": "string"
+					},
+					"password": {
+						"type": "string"
+					}
+				}
+			}
 		}
 	}
 }

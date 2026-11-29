@@ -7,34 +7,10 @@ import { ExternalBingoboard } from 'schemas/externalBingoboard';
 import { BingoboardMeta } from 'schemas/bingoboardMeta';
 import { boardMetaRep } from '@/util/replicants';
 import { ExplorationBingoboardCell } from 'types';
+import { BingoSlotData, mapReceivedItemName } from '@/util/archipelagoCommon';
 
 const nodecg = nodecgApiContext.get();
 const log = new nodecg.Logger(`${nodecg.bundleName}:archipelago`);
-
-type HintData = {
-    itemName: string;
-    name: string;
-    id: number;
-    player: number;
-};
-
-type BingoSlotData = {
-    requiredBingoCount: number;
-    boardLocations: string[]; // Location description for each square
-    boardSize: number;
-    fogOfWar: boolean;
-    startSquare: string;
-    autoHints: boolean;
-    hintData: HintData[];
-    additionalBingos: string[];
-    minigameMania?: boolean;
-    deathLink?: boolean;
-};
-
-function mapReceivedItemName(itemName: string): string {
-    const match = itemName.match(/^Free Square: ([A-Z]+\d+)$/);
-    return match ? match[1] : itemName;
-}
 
 export class ArchipelagoBingoBoard implements ExternalBingoboardManager {
     client: Client;

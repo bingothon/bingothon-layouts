@@ -153,6 +153,7 @@ export = (nodecg: NodeCG.ServerAPI<Configschema>): void => {
     require('./util/obs');
     require('./obsremotecontrol');
     require('./layoutlogic');
+    require('./hostArchipelago');
     if (nodecg.bundleConfig.mpd && nodecg.bundleConfig.mpd.enable) {
         require('./music');
     } else {
