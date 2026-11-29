@@ -72,5 +72,11 @@ export interface Configschema {
   srt?: {
     baseUrl?: string;
   };
+  hostArchipelagoConfigs?: {
+    url: string;
+    slot: string;
+    password?: string;
+    [k: string]: unknown;
+  }[];
   [k: string]: unknown;
 }

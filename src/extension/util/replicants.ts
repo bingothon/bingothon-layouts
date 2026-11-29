@@ -12,6 +12,7 @@ import {
     ExplorationBingoboard,
     ExternalBingoboard,
     ExternalBingoboardMeta,
+    HostingBingoboard,
     HostsSpeakingDuringIntermission,
     LastIntermissionTimestamp,
     ObsAudioLevels,
@@ -131,6 +132,9 @@ export const voiceActivityRep = nodecg().Replicant<VoiceActivity>('voiceActivity
     persistent: true
 }) as unknown as NodeCGTypes.ServerReplicantWithSchemaDefault<VoiceActivity>;
 export const playerSlotsRep = nodecg().Replicant<PlayerSlots>('playerSlots') as unknown as NodeCGTypes.ServerReplicantWithSchemaDefault<PlayerSlots>;
+export const hostingBingoboardRep = nodecg().Replicant<HostingBingoboard>(
+    'hostingBingoboard'
+) as unknown as NodeCGTypes.ServerReplicantWithSchemaDefault<HostingBingoboard>;
 // These aren't used anywhere in the extension code, just gotta make sure to declare them
 nodecg().Replicant<ShowThingsDuringIntermission>('showThingsDuringIntermission');
 nodecg().Replicant<CapturePositions>('capturePositions');
