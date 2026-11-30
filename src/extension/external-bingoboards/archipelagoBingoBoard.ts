@@ -60,16 +60,14 @@ export class ArchipelagoBingoBoard implements ExternalBingoboardManager {
         // Generate row labels (1, 2, 3, ...)
         const rows: string[] = Array.from({ length: slotdata.boardSize }, (_, i) => String(i + 1));
 
-        let goalIndex = 0;
         // we mostly don't want to show who owns the goal because it's irrelevant
         const locOwnerRe = /^(.*) \((.*)\)$/;
 
-        this.board = columns.map((colChar) =>
-            rows.map((rowChar) => {
+        this.board = rows.map((rowChar, rowIdx) =>
+            columns.map((colChar, colIdx) => {
                 const locationName = `${colChar}${rowChar}`;
-                const squareName = slotdata.boardLocations[goalIndex];
+                const squareName = slotdata.boardLocations[colIdx * slotdata.boardSize + rowIdx];
                 const match = squareName.match(locOwnerRe);
-                goalIndex++;
                 return {
                     locationName,
                     checkHint: match?.[1] ?? squareName,
