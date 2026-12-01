@@ -53,14 +53,12 @@ async function createClientForSlot(url: string, slot: string, password: string |
     // Generate row labels (1, 2, 3, ...)
     const rows: string[] = Array.from({ length: slotdata.boardSize }, (_, i) => String(i + 1));
 
-    let goalIndex = 0;
     // only setup board once
     if (!board.length) {
-        board = columns.map((colChar) =>
-            rows.map((rowChar) => {
+        board = rows.map((rowChar, rowIdx) =>
+            columns.map((colChar, colIdx) => {
                 const locationName = `${colChar}${rowChar}`;
-                const squareName = slotdata.boardLocations[goalIndex];
-                goalIndex++;
+                const squareName = slotdata.boardLocations[colIdx * slotdata.boardSize + rowIdx];
                 return {
                     locationName,
                     checkName: squareName,
