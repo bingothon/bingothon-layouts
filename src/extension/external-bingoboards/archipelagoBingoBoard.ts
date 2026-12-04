@@ -46,7 +46,8 @@ export class ArchipelagoBingoBoard implements ExternalBingoboardManager {
             return;
         }
         const slotdata = await this.client.login<BingoSlotData>(meta.url, meta.slot, 'APBingo', {
-            slotData: true
+            slotData: true,
+            password: meta.password ?? ''
         });
         await this.client.package.fetchPackage(['APBingo']);
         const bingoDataPackage = this.client.package.findPackage('APBingo');
