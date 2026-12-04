@@ -221,10 +221,11 @@ class OBSUtility extends OBSWebSocket {
      */
     public async setMediasourceLocalFile(source: string, localFile: string): Promise<void> {
         if (this.isDisabled()) return;
+        logger.info(`setting input to: ${localFile}`);
         await this.call('SetInputSettings', {
             inputName: source,
             inputSettings: {
-                input: localFile,
+                local_file: localFile,
                 is_local_file: true
             },
             // TODO: is this a good idea? This resets the settings to default and then applies the new config
