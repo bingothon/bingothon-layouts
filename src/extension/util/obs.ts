@@ -47,10 +47,10 @@ interface OBSTransformParams {
     y?: number;
     width?: number;
     height?: number;
-    cropTop?: number;
-    cropBottom?: number;
-    cropLeft?: number;
-    cropRight?: number;
+    leftPercent?: number;
+    topPercent?: number;
+    widthPercent?: number;
+    heightPercent?: number;
     visible?: boolean;
 }
 
@@ -78,17 +78,12 @@ function handleStreamPosChange(
         logger.error(`capture pos for index ${streamIdx} not found on ${layoutName}!`);
         return;
     }
-    // calculate cropping, the browser source is fixed to 1920x1080
-    const cropLeft = Math.max(0, (1920 * -stream.leftPercent) / 100);
-    const cropTop = Math.max(0, (1080 * -stream.topPercent) / 100);
-    const cropRight = Math.max(0, 1920 * (1 - 100 / stream.widthPercent) - cropLeft);
-    const cropBottom = Math.max(0, 1080 * (1 - 100 / stream.heightPercent) - cropTop);
     // fire and forget
     obs.setSourceBoundsAndCrop(getStreamSrcName(streamIdx, streamSourceType), {
-        cropLeft,
-        cropTop,
-        cropRight,
-        cropBottom,
+        leftPercent: stream.leftPercent,
+        topPercent: stream.topPercent,
+        widthPercent: stream.widthPercent,
+        heightPercent: stream.heightPercent,
         visible: true,
         x: capturePos.x,
         y: capturePos.y,
@@ -280,6 +275,16 @@ class OBSUtility extends OBSWebSocket {
                 sceneItemId: sceneItem.sceneItemId,
                 sceneItemEnabled: !!params.visible
             });
+            const transform = await this.call('GetSceneItemTransform', {
+                sceneName: bundleConfig.obs.gameScene || 'game',
+                sceneItemId: sceneItem.sceneItemId
+            });
+            const itemWidth = transform.sceneItemTransform.sourceWidth as number;
+            const itemHeight = transform.sceneItemTransform.sourceHeight as number;
+            const cropLeft = Math.max(0, (itemWidth * -(params.leftPercent || 0)) / 100);
+            const cropTop = Math.max(0, (itemHeight * -(params.topPercent || 0)) / 100);
+            const cropRight = Math.max(0, itemWidth * (1 - 100 / (params.widthPercent || 100)) - cropLeft);
+            const cropBottom = Math.max(0, itemHeight * (1 - 100 / (params.heightPercent || 100)) - cropTop);
             await this.call('SetSceneItemTransform', {
                 sceneName: bundleConfig.obs.gameScene || 'game',
                 sceneItemId: sceneItem.sceneItemId,
@@ -288,10 +293,10 @@ class OBSUtility extends OBSWebSocket {
                     boundsHeight: params.height || 1080,
                     boundsType: 'OBS_BOUNDS_STRETCH',
                     boundsWidth: params.width || 1920,
-                    cropBottom: params.cropBottom || 0,
-                    cropLeft: params.cropLeft || 0,
-                    cropRight: params.cropRight || 0,
-                    cropTop: params.cropTop || 0,
+                    cropBottom,
+                    cropLeft,
+                    cropRight,
+                    cropTop,
                     positionX: params.x || 0,
                     positionY: params.y || 0,
                     scaleX: 1,
