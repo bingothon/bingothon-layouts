@@ -172,7 +172,7 @@ class OBSUtility extends OBSWebSocket {
      */
     public async setAudioVolume(source: string, volume: number): Promise<void> {
         if (this.isDisabled()) return;
-        const inputVolumeDb = Math.max(0, -100 * (1 - Math.log(volume * 100) / Math.log(100)));
+        const inputVolumeDb = Math.min(0, -100 * (1 - Math.log(volume * 100) / Math.log(100)));
         await this.call('SetInputVolume', { inputName: source, inputVolumeDb }).catch((e) => logger.error(`could not set volume of ${source} to ${volume}`, e));
     }
 
