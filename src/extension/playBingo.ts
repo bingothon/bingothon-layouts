@@ -26,14 +26,11 @@ const parseCell = (cell: Cell, row: number, col: number): BingoboardCell => ({
     markers: [null, null, null, null]
 });
 
-const parseBoard = (board: Board): Bingoboard => {
+const parseBoard = (board: Board): Bingoboard['cells'] => {
     if (board.hidden) {
-        return { colorCounts: {}, cells: [] };
+        return [];
     }
-    return {
-        colorCounts: {},
-        cells: board.board.map((row, rowIndex) => row.map((cell, index) => parseCell(cell, rowIndex, index)))
-    };
+    return board.board.map((row, rowIndex) => row.map((cell, index) => parseCell(cell, rowIndex, index)));
 };
 
 function handlePlayerListUpdate(teams: Team[] | undefined) {
@@ -127,7 +124,7 @@ async function joinPlaybingoRoom(slug: string, passphrase: string) {
                     playBingoSocketRep.value.status = 'connected';
                     webSocket.send(JSON.stringify({ action: 'revealCard', authToken } as RoomAction));
                 case 'syncBoard':
-                    boardRep.value = parseBoard(data.board);
+                    boardRep.value.cells = parseBoard(data.board);
                     break;
                 case 'cellUpdate':
                     boardRep.value.cells[data.row][data.col] = parseCell(data.cell, data.row, data.col);
