@@ -11,6 +11,7 @@
             <v-btn :loading="isTransitioning" :disabled="disableTransition()" @click="quickTransition">{{
                 quickTransitionButtonText
             }}</v-btn>
+            <v-btn :disabled="!isTransitioning" @click="cancelQuickTransition">Cancel Transition</v-btn>
             <div>
                 Audio Preset:
                 <v-row>
@@ -84,6 +85,7 @@
         timeSinceLastIntermission: string = '';
         lastIntermissionInterval: NodeJS.Timeout | null = null;
         isTransitioning: boolean = false;
+        transitionTimeout: NodeJS.Timeout | null = null;
 
         mounted() {
             this.lastIntermissionInterval = setInterval(() => {
@@ -275,7 +277,7 @@
             const nextScene = this.isIntermissionLikeScene(this.currentScene) ? gameScene : intermissionStartScene;
             if (!(this.obsStreamMode === 'external-commentary')) {
                 nodecg.sendMessageToBundle('obsRemotecontrol:forceSetObsVoiceDelay', bundleName);
-                setTimeout(() => {
+                this.transitionTimeout = setTimeout(() => {
                     this.doQickTransition(nextScene);
                 }, parseInt(this.twitchStreamDelay, 10) + parseInt(this.additionalAudioDelay, 10));
             } else {
@@ -289,6 +291,15 @@
                 this.doSceneTransition(nextScene);
                 this.isTransitioning = false;
             });
+        }
+
+        cancelQuickTransition() {
+            if (!this.transitionTimeout) {
+                return;
+            }
+            clearTimeout(this.transitionTimeout);
+            this.transitionTimeout = null;
+            this.isTransitioning = false;
         }
 
         toggleAudioFade(source: string) {
