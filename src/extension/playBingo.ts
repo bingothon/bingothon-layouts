@@ -38,12 +38,19 @@ const parseBoard = (board: Board): Bingoboard => {
 
 function handlePlayerListUpdate(teams: Team[] | undefined) {
     if (!teams) return;
+    const updatedColorCounts: Record<string, number> = {};
     teams.forEach((team) => {
         // TODO: we should map players in the schedule to
         // players in the room to avoid needing this easily
         // broken check
-        boardRep.value.colorCounts[team.color] = team.goalCount;
+        // hack
+        if ((updatedColorCounts[team.color] ?? 0) <= team.goalCount) {
+            updatedColorCounts[team.color] = team.goalCount;
+        }
     });
+    for (const [key, value] of Object.entries(updatedColorCounts)) {
+        boardRep.value.colorCounts[key] = value;
+    }
     playBingoSocketRep.value.playerColors = teams.flatMap((team) => team.players.map((player) => ({ name: player.nickname, color: team.color })));
 }
 
